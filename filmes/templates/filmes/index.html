@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Filmes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 30px auto;
+        }
+        input { padding: 6px; margin: 4px 0; }
+        li { margin: 8px 0; }
+        button { margin-left: 6px; }
+        .assistido { color: gray; }
+        #mensagem { color: darkred; }
+    </style>
+</head>
+<body>
+    <h1>Catálogo de Filmes</h1>
+
+    <h2>Cadastrar filme</h2>
+    <form id="formulario">
+        <input type="text" id="titulo" placeholder="Título">
+        <input type="text" id="diretor" placeholder="Diretor">
+        <input type="number" id="ano" placeholder="Ano">
+        <button type="submit">Cadastrar</button>
+    </form>
+    <p id="mensagem"></p>
+
+    <h2>Filmes</h2>
+    <ul id="lista"></ul>
+
+    <script>
+        const API = "/api/filmes/";
+        const lista = document.getElementById("lista");
+        const formulario = document.getElementById("formulario");
+        const mensagem = document.getElementById("mensagem");
+
+        async function carregarFilmes() {
+            const resposta = await fetch(API);
+            const dados = await resposta.json();
+
+            lista.innerHTML = "";
+            for (const filme of dados.filmes) {
+                const item = document.createElement("li");
+                item.textContent = filme.titulo + " - " + filme.diretor
+                    + " (" + filme.ano + ")";
+
+                if (filme.assistido) {
+                    item.textContent += " [assistido]";
+                    item.className = "assistido";
+                }
+
+                const botaoAssistido = document.createElement("button");
+                botaoAssistido.textContent =
+                    filme.assistido ? "Desmarcar assistido" : "Marcar como assistido";
+                botaoAssistido.onclick = () => alterarAssistido(filme);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.onclick = () => excluirFilme(filme.id);
+
+                item.append(botaoAssistido, botaoExcluir);
+                lista.appendChild(item);
+            }
+        }
+
+        formulario.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+
+            const anoValor = document.getElementById("ano").value;
+            const novoFilme = {
+                titulo: document.getElementById("titulo").value,
+                diretor: document.getElementById("diretor").value,
+                ano: anoValor === "" ? "" : Number(anoValor),
+            };
+
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(novoFilme),
+            });
+
+            if (resposta.status === 201) {
+                mensagem.textContent = "";
+                formulario.reset();
+                carregarFilmes();
+            } else {
+                const dados = await resposta.json();
+                mensagem.textContent = dados.erro;
+            }
+        });
+
+        async function alterarAssistido(filme) {
+            await fetch(API + filme.id + "/", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ assistido: !filme.assistido }),
+            });
+            carregarFilmes();
+        }
+
+        async function excluirFilme(id) {
+            if (!confirm("Excluir este filme?")) {
+                return;
+            }
+            await fetch(API + id + "/", { method: "DELETE" });
+            carregarFilmes();
+        }
+
+        carregarFilmes();
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+{
+  "model": "filmes.filme",
+  "pk": 1,
+  "fields": {
+    "titulo": "O Poderoso Chefão",
+    "diretor": "Francis Ford Coppola",
+    "ano": 1972,
+    "assistido": true
+  }
+},
+{
+  "model": "filmes.filme",
+  "pk": 2,
+  "fields": {
+    "titulo": "Cidade de Deus",
+    "diretor": "Fernando Meirelles",
+    "ano": 2002,
+    "assistido": false
+  }
+},
+{
+  "model": "filmes.filme",
+  "pk": 3,
+  "fields": {
+    "titulo": "Interestelar",
+    "diretor": "Christopher Nolan",
+    "ano": 2014,
+    "assistido": false
+  }
+}
+]
